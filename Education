@@ -1,0 +1,74 @@
+
+import random
+
+# Subjects to study
+subjects = ["Maths", "Python", "AI", "DBMS"]
+
+# Fitness function
+def fitness(chromosome):
+    score = 0
+
+    # Give marks for assigning different subjects
+    for subject in set(chromosome):
+        score += 1
+
+    # Give extra marks for balanced timetable
+    for subject in subjects:
+        count = chromosome.count(subject)
+        if count >= 1:
+            score += 2
+
+    return score
+
+
+# Create initial population
+def create_population(size):
+    population = []
+    for i in range(size):
+        chromosome = random.choices(subjects, k=4)
+        population.append(chromosome)
+    return population
+
+
+# Selection
+def selection(population):
+    population.sort(key=fitness, reverse=True)
+    return population[:2]
+
+
+# Crossover
+def crossover(parent1, parent2):
+    child = parent1[:2] + parent2[2:]
+    return child
+
+
+# Mutation
+def mutation(child):
+    if random.random() < 0.3:
+        position = random.randint(0, 3)
+        child[position] = random.choice(subjects)
+    return child
+
+
+# Genetic Algorithm
+population = create_population(6)
+
+for generation in range(10):
+    parents = selection(population)
+
+    child = crossover(parents[0], parents[1])
+    child = mutation(child)
+
+    population.append(child)
+
+    population.sort(key=fitness, reverse=True)
+    population = population[:6]
+
+# Best timetable
+best = max(population, key=fitness)
+
+print("Best Study Timetable:")
+for i in range(4):
+    print("Slot", i + 1, ":", best[i])
+
+print("Fitness Score:", fitness(best))
