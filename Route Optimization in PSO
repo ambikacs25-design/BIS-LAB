@@ -1,0 +1,63 @@
+
+import random
+import math
+
+# City coordinates
+cities = {
+    "A": (0, 0),
+    "B": (2, 3),
+    "C": (5, 4),
+    "D": (6, 1),
+    "E": (3, 1)
+}
+
+# Calculate distance between two cities
+def distance(city1, city2):
+    x1, y1 = cities[city1]
+    x2, y2 = cities[city2]
+    return math.sqrt((x2-x1)**2 + (y2-y1)**2)
+
+# Calculate total route distance
+def fitness(route):
+    total = 0
+    for i in range(len(route)-1):
+        total += distance(route[i], route[i+1])
+    total += distance(route[-1], route[0])
+    return total
+
+# Create initial particles
+particles = []
+
+for i in range(10):
+    route = list(cities.keys())
+    random.shuffle(route)
+    particles.append(route)
+
+# Initialize personal and global best
+pbest = particles.copy()
+gbest = min(pbest, key=fitness)
+
+# PSO iterations
+for iteration in range(100):
+
+    for i in range(len(particles)):
+
+        # Randomly swap two cities (particle movement)
+        new_route = particles[i].copy()
+
+        a, b = random.sample(range(len(new_route)), 2)
+        new_route[a], new_route[b] = new_route[b], new_route[a]
+
+        particles[i] = new_route
+
+        # Update personal best
+        if fitness(new_route) < fitness(pbest[i]):
+            pbest[i] = new_route.copy()
+
+        # Update global best
+        if fitness(pbest[i]) < fitness(gbest):
+            gbest = pbest[i].copy()
+
+# Display best route
+print("Best Route:", " -> ".join(gbest))
+print("Shortest Distance:", round(fitness(gbest), 2))
