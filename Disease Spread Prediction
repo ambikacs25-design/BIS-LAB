@@ -1,0 +1,84 @@
+
+import random
+
+# Actual infected cases for 5 days
+actual_cases = [10, 20, 35, 50, 70]
+
+# Grey Wolf Optimization parameters
+population = 5
+iterations = 50
+
+# Predict disease spread
+def predict(infection_rate):
+    cases = [10]
+
+    for i in range(4):
+        next_cases = cases[-1] * (1 + infection_rate)
+        cases.append(next_cases)
+
+    return cases
+
+# Fitness function
+def fitness(wolf):
+    predicted = predict(wolf)
+    error = 0
+
+    for i in range(5):
+        error += abs(actual_cases[i] - predicted[i])
+
+    return error
+
+# Initialize wolves (infection rates)
+wolves = [random.uniform(0.1, 0.8)
+          for _ in range(population)]
+
+# Grey Wolf Optimization
+for iteration in range(iterations):
+
+    wolves.sort(key=fitness)
+
+    alpha = wolves[0]
+    beta = wolves[1]
+    delta = wolves[2]
+
+    a = 2 - iteration * (2 / iterations)
+
+    new_wolves = []
+
+    for wolf in wolves:
+
+        A1 = 2 * a * random.random() - a
+        C1 = 2 * random.random()
+        X1 = alpha - A1 * abs(C1 * alpha - wolf)
+
+        A2 = 2 * a * random.random() - a
+        C2 = 2 * random.random()
+        X2 = beta - A2 * abs(C2 * beta - wolf)
+
+        A3 = 2 * a * random.random() - a
+        C3 = 2 * random.random()
+        X3 = delta - A3 * abs(C3 * delta - wolf)
+
+        new_wolf = (X1 + X2 + X3) / 3
+
+        new_wolves.append(max(0.01, min(0.8, new_wolf)))
+
+    wolves = new_wolves
+
+# Best infection rate
+wolves.sort(key=fitness)
+best_rate = wolves[0]
+
+# Display prediction
+print("Disease Spread Prediction")
+print("Best Infection Rate:", round(best_rate, 4))
+
+print("\nDay\tActual Cases\tPredicted Cases")
+
+predicted = predict(best_rate)
+
+for i in range(5):
+    print(i + 1, "\t", actual_cases[i],
+          "\t\t", round(predicted[i], 2))
+
+print("\nPrediction Error:", round(fitness(best_rate), 2))
