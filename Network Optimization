@@ -1,0 +1,69 @@
+
+import random
+
+# Network users and their bandwidth requirements
+users = ["User 1", "User 2", "User 3", "User 4"]
+
+total_bandwidth = 100  # Mbps
+
+# Fitness function
+def fitness(solution):
+    total = sum(solution)
+
+    if total > total_bandwidth:
+        return 0
+
+    # Higher bandwidth allocation gives better score
+    return sum(solution)
+
+# Generate initial nests
+nests = []
+
+for i in range(5):
+    solution = [random.randint(5, 30) for _ in users]
+    nests.append(solution)
+
+# Cuckoo Search parameters
+iterations = 50
+pa = 0.25
+
+best_nest = max(nests, key=fitness)
+
+# Cuckoo Search Algorithm
+for generation in range(iterations):
+
+    for i in range(len(nests)):
+
+        # Generate a new solution (cuckoo egg)
+        new_nest = nests[i].copy()
+
+        position = random.randint(0, 3)
+        new_nest[position] = random.randint(5, 30)
+
+        # Check bandwidth constraint
+        if sum(new_nest) <= total_bandwidth:
+
+            # Replace nest if solution is better
+            if fitness(new_nest) > fitness(nests[i]):
+                nests[i] = new_nest
+
+        # Abandon some nests
+        if random.random() < pa:
+            nests[i] = [
+                random.randint(5, 30) for _ in users
+            ]
+
+        # Update best solution
+        current_best = max(nests, key=fitness)
+
+        if fitness(current_best) > fitness(best_nest):
+            best_nest = current_best.copy()
+
+# Display result
+print("Optimized Network Bandwidth Allocation:")
+
+for i in range(len(users)):
+    print(users[i], ":", best_nest[i], "Mbps")
+
+print("Total Bandwidth Used:", sum(best_nest), "Mbps")
+print("Fitness Score:", fitness(best_nest))
