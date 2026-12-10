@@ -1,0 +1,95 @@
+
+import random
+
+# Distance between restaurant and customers
+distance = [
+    [0, 4, 6, 8, 5],
+    [4, 0, 3, 7, 6],
+    [6, 3, 0, 4, 5],
+    [8, 7, 4, 0, 3],
+    [5, 6, 5, 3, 0]
+]
+
+n = len(distance)
+
+# ACO parameters
+ants = 5
+iterations = 50
+alpha = 1
+beta = 2
+evaporation = 0.5
+
+# Initialize pheromone
+pheromone = [[1 for j in range(n)]
+             for i in range(n)]
+
+# Calculate route distance
+def route_distance(route):
+    total = 0
+    for i in range(len(route)-1):
+        total += distance[route[i]][route[i+1]]
+    total += distance[route[-1]][route[0]]
+    return total
+
+best_route = None
+best_distance = float('inf')
+
+# Ant Colony Optimization
+for iteration in range(iterations):
+
+    for ant in range(ants):
+
+        route = [0]
+        unvisited = list(range(1, n))
+
+        # Select next customer
+        while unvisited:
+
+            current = route[-1]
+            probabilities = []
+
+            for city in unvisited:
+                p = (pheromone[current][city] ** alpha) * \
+                    ((1 / distance[current][city]) ** beta)
+                probabilities.append(p)
+
+            total = sum(probabilities)
+            probabilities = [p / total for p in probabilities]
+
+            next_city = random.choices(
+                unvisited, weights=probabilities
+            )[0]
+
+            route.append(next_city)
+            unvisited.remove(next_city)
+
+        # Return to restaurant
+        route.append(0)
+
+        # Calculate distance
+        d = route_distance(route)
+
+        if d < best_distance:
+            best_distance = d
+            best_route = route.copy()
+
+        # Update pheromone
+        for i in range(len(route)-1):
+            a = route[i]
+            b = route[i+1]
+            pheromone[a][b] += 1 / d
+            pheromone[b][a] += 1 / d
+
+    # Evaporate pheromone
+    for i in range(n):
+        for j in range(n):
+            pheromone[i][j] *= (1 - evaporation)
+
+# Display result
+names = ["Restaurant", "Customer 1",
+         "Customer 2", "Customer 3", "Customer 4"]
+
+print("Best Delivery Route:")
+print(" -> ".join(names[i] for i in best_route))
+
+print("Total Delivery Distance:", best_distance, "km")
