@@ -1,0 +1,96 @@
+
+import random
+import math
+
+# Target position
+target_x = 5
+target_y = 5
+
+# Fitness function
+def fitness(angles):
+    theta1, theta2 = angles
+
+    # Robotic arm link lengths
+    L1 = 5
+    L2 = 5
+
+    # Calculate end-effector position
+    x = L1 * math.cos(math.radians(theta1)) + L2 * math.cos(math.radians(theta1 + theta2))
+    y = L1 * math.sin(math.radians(theta1)) + L2 * math.sin(math.radians(theta1 + theta2))
+
+    # Calculate error from target
+    error = math.sqrt((target_x - x)**2 + (target_y - y)**2)
+
+    return error
+
+
+# Initialize wolf positions
+wolves = [
+    [random.uniform(0, 180), random.uniform(0, 180)]
+    for _ in range(5)
+]
+
+# Grey Wolf Optimization
+for iteration in range(50):
+
+    # Sort wolves based on fitness
+    wolves.sort(key=fitness)
+
+    alpha = wolves[0]
+    beta = wolves[1]
+    delta = wolves[2]
+
+    a = 2 - iteration * (2 / 50)
+
+    new_wolves = []
+
+    for wolf in wolves:
+
+        new_position = []
+
+        for j in range(2):
+
+            r1 = random.random()
+            r2 = random.random()
+
+            A1 = 2 * a * r1 - a
+            C1 = 2 * r2
+
+            D_alpha = abs(C1 * alpha[j] - wolf[j])
+            X1 = alpha[j] - A1 * D_alpha
+
+            r1 = random.random()
+            r2 = random.random()
+
+            A2 = 2 * a * r1 - a
+            C2 = 2 * r2
+
+            D_beta = abs(C2 * beta[j] - wolf[j])
+            X2 = beta[j] - A2 * D_beta
+
+            r1 = random.random()
+            r2 = random.random()
+
+            A3 = 2 * a * r1 - a
+            C3 = 2 * r2
+
+            D_delta = abs(C3 * delta[j] - wolf[j])
+            X3 = delta[j] - A3 * D_delta
+
+            # Update wolf position
+            new_value = (X1 + X2 + X3) / 3
+
+            new_position.append(max(0, min(180, new_value)))
+
+        new_wolves.append(new_position)
+
+    wolves = new_wolves
+
+# Best joint angles
+wolves.sort(key=fitness)
+best = wolves[0]
+
+print("Optimized Robotic Arm Movement")
+print("Joint 1 Angle:", round(best[0], 2))
+print("Joint 2 Angle:", round(best[1], 2))
+print("Minimum Position Error:", round(fitness(best), 4))
