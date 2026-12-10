@@ -1,0 +1,81 @@
+
+import random
+
+# Actual air quality index (AQI) values
+actual_aqi = [50, 80, 100, 120, 150]
+
+# Grey Wolf Optimization parameters
+population = 5
+iterations = 50
+
+# Predict AQI using a scaling factor
+def predict(factor):
+    predicted = []
+    for value in actual_aqi:
+        predicted.append(value * factor)
+    return predicted
+
+# Fitness function
+def fitness(wolf):
+    predicted = predict(wolf)
+    error = 0
+
+    for i in range(len(actual_aqi)):
+        error += abs(actual_aqi[i] - predicted[i])
+
+    return error
+
+# Initialize wolves
+wolves = [random.uniform(0.5, 1.5)
+          for i in range(population)]
+
+# Grey Wolf Optimization
+for iteration in range(iterations):
+
+    wolves.sort(key=fitness)
+
+    alpha = wolves[0]
+    beta = wolves[1]
+    delta = wolves[2]
+
+    a = 2 - iteration * (2 / iterations)
+
+    new_wolves = []
+
+    for wolf in wolves:
+
+        A1 = 2 * a * random.random() - a
+        C1 = 2 * random.random()
+        X1 = alpha - A1 * abs(C1 * alpha - wolf)
+
+        A2 = 2 * a * random.random() - a
+        C2 = 2 * random.random()
+        X2 = beta - A2 * abs(C2 * beta - wolf)
+
+        A3 = 2 * a * random.random() - a
+        C3 = 2 * random.random()
+        X3 = delta - A3 * abs(C3 * delta - wolf)
+
+        new_wolf = (X1 + X2 + X3) / 3
+
+        new_wolves.append(max(0.5, min(1.5, new_wolf)))
+
+    wolves = new_wolves
+
+# Find best solution
+wolves.sort(key=fitness)
+best_factor = wolves[0]
+
+# Display results
+predicted = predict(best_factor)
+
+print("AIR QUALITY PREDICTION")
+print("Optimized Factor:", round(best_factor, 3))
+
+print("\nActual AQI\tPredicted AQI")
+
+for i in range(len(actual_aqi)):
+    print(actual_aqi[i], "\t\t",
+          round(predicted[i], 2))
+
+print("\nPrediction Error:", round(fitness(best_factor), 2))
